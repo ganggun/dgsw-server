@@ -5,6 +5,7 @@ import kr.hs.dgsw.domain.UserRole;
 import kr.hs.dgsw.dto.SignUpRequest;
 import kr.hs.dgsw.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("@userAccessGuard.isSelf(#id)")
     public User findById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(
@@ -47,6 +49,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
     public List<User> findAll(){
         return userRepository.findAll();
     }

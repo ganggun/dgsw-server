@@ -5,10 +5,14 @@ import kr.hs.dgsw.dto.AuthRequest;
 import kr.hs.dgsw.dto.AuthResponse;
 import kr.hs.dgsw.dto.SignUpRequest;
 import kr.hs.dgsw.dto.UserResponse;
+import kr.hs.dgsw.util.CookieUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import kr.hs.dgsw.service.AuthService;
 import kr.hs.dgsw.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/api/auth")
 public class AuthApiController {
+    private static final String REFRESH_TOKEN_COOKIE_NAME = "refresh_token";
+
     private final AuthService authService;
     private final UserService userService;
 
@@ -37,10 +43,20 @@ public class AuthApiController {
         UserResponse userResponse = new UserResponse(
                 user.getId(),
                 user.getEmail(),
+                user.getNickname(),
                 user.getRole()
         );
         return ResponseEntity.ok(userResponse);
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        CookieUtil.deleteCookie(request, response, REFRESH_TOKEN_COOKIE_NAME);
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.ok().build();
+    }
 
 }

@@ -23,6 +23,7 @@ public class UserApiController {
                 new UserResponse(
                         user.getId(),
                         user.getEmail(),
+                        user.getNickname(),
                         user.getRole()
                 )
         );
